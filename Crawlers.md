@@ -11,7 +11,7 @@
 ├── TrenitaliaCrawler    production
 ├── OuigoCrawler         production
 ├── ItaloGrawler         WIP
-├── DBCrawler            WIP – pending partnership
+├── DBCrawler            WIP 
 ├── SNCFCrawler          planned – open data ingestion
 └── OEBBCrawler          deprioritised
 </code></pre>
@@ -138,8 +138,8 @@ Content-Type: application/json
 <hr>
 <h2>Deutsche Bahn</h2>
 <p><strong>File:</strong> <code>crawlers/db/db_crawler.py</code><br>
-<strong>Status:</strong> WIP — partnership request in progress</p>
-<p>DB Fernverkehr does not publish a public pricing API. A formal research partnership request has been submitted to DB Fernverkehr AG. Until access is granted, DB routes are defined in <code>config/routes.py</code> but no data is collected.</p>
+<strong>Status:</strong> WIP </p>
+<p>DB Fernverkehr does not publish a public pricing API. Workarounds and more are currently being tested. DB routes are defined in <code>config/routes.py</code> but no data is collected.</p>
 <hr>
 <h2>Italo</h2>
 <p><strong>File:</strong> <code>crawlers/italo/italo_crawler.py</code><br>

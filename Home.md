@@ -27,12 +27,13 @@ Automated tool for collecting and analyzing price, capacity and demand data from
 
 | Component | Status |
 |---|---|
-| Flixtrain Crawler | ✅ Running |
-| Trenitalia Crawler | 🔄 In progress |
-| DB Crawler | ⏳ Partnership request pending |
-| ÖBB Crawler | ⏳ Deprioritized |
+| Flixtrain Crawler | Running |
+| Trenitalia Crawler | Running |
+| Ouigo_es | Running |
+| DB Crawler | WIP |
+| ÖBB Crawler |  Deprioritized |
 | SNCF Open Data | ⏳ Planned |
-| TimescaleDB | ✅ Running |
-| APScheduler | ✅ Running |
-| Dashboard | ❌ Not started |
-| Analysis | ❌ Not started |
+| TimescaleDB |  Running |
+| APScheduler |  Running |
+| Dashboard | Not started |
+| Analysis | Not started |

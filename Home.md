@@ -32,7 +32,7 @@ Automated tool for collecting and analyzing price, capacity and demand data from
 | Ouigo_es | Running |
 | DB Crawler | WIP |
 | ÖBB Crawler |  Deprioritized |
-| SNCF Open Data | ⏳ Planned |
+| SNCF Open Data | Planned |
 | TimescaleDB |  Running |
 | APScheduler |  Running |
 | Dashboard | Not started |

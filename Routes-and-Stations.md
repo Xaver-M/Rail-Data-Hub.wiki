@@ -6,13 +6,13 @@
 Metric | Value
 -- | --
 Total routes | 179
-Routes with competition (≥2 operators) | 55
-Routes with single operator | 124
-Operators | 9 (flixtrain/ -bus and Ouigo FR and ES seperated)
+Routes with competition (≥2 operators) | 38
+Routes with single operator | 141
+Operators | 10
 Booking horizons per route per day | 14
-Estimated API calls per day | ~2,500
 
 
+<p>České dráhy covers 14 further single-operator routes (cross-border routes to Germany and Austria); RegioJet covers 6 further single-operator routes (e.g. Prague–Kraków, Prague–Wrocław).</p>
 <hr>
 <h2>Route ID Convention</h2>
 <p><code>route_id</code> is an operator-agnostic route identifier using the pattern <code>origin-destination</code> in lowercase English (e.g. <code>hamburg-berlin</code>, <code>milan-rome</code>). It enables cross-operator price comparison without depending on operator-specific station IDs. Route IDs are unique within the dataset and stable across crawl cycles.</p>
@@ -44,19 +44,34 @@ All route and station definitions used by Rail Data Hub crawlers, as configured 
 | Metric | Value |
 |---|---|
 | Total routes | 179 |
-| Routes with competition (≥2 operators) | 55 |
-| Routes with single operator | 124 |
-| Operators | 14 |
+| Routes with competition (≥2 operators) | 38 |
+| Routes with single operator | 141 |
+| Operators | 10 |
 | Booking horizons per route per day | 14 |
-| Estimated API calls per day | ~2,500 |
 
-Routes are not limited to competition routes. Single-operator routes are included where they extend coverage of an operator's network (e.g. regional Italian or French routes) or provide baseline data for routes where a second operator is expected to enter.
+Routes are not limited to competition routes. Single-operator routes are included where they extend coverage of an operator's network or provide baseline data for routes where a second operator is expected to enter.
+
+### Operators
+
+| Operator | Crawler | Routes |
+|---|---|---|
+| Deutsche Bahn | `db` + `db_parsebot` (see note below) | 85 |
+| Italo | `italo` | 25 |
+| České dráhy | `ceske-drahy` | 26 |
+| RegioJet | `regiojet` | 18 |
+| OUIGO France | `ouigo_fr` | 15 |
+| Flixtrain | `flixtrain` | 14 |
+| OUIGO España | `ouigo_es` | 13 |
+| Flixbus | `flixbus` | 12 |
+| Trenitalia | `trenitalia` | 21 |
+
+**Note on Deutsche Bahn:** DB is covered by two separate crawlers. `db` uses a local Node.js microservice wrapping the `db-vendo-client` library and can only run from residential IPs (currently blocked on the VM). `db_parsebot` uses the third-party Parse.bot scraping API and runs on the VM with a trimmed set of 6 booking horizons due to credit budget constraints. Both crawlers write to the same `operator = 'db'` / `operator = 'db_parsebot'` fields respectively; dashboard queries aggregate them. See [[Known-Limitations](https://claude.ai/chat/Known-Limitations)](Known-Limitations) for details.
 
 ---
 
 ## Booking Horizons
 
-Every route is queried at 14 booking horizons per crawl cycle. This captures the full price development curve from early booking to last minute.
+Every route is queried at 14 booking horizons per crawl cycle, capturing the full price development curve from early booking to last minute.
 
 | Group | Horizons | Purpose |
 |---|---|---|
@@ -64,17 +79,15 @@ Every route is queried at 14 booking horizons per crawl cycle. This captures the
 | Weekly up to 30 days | +10d +14d +21d +30d | Medium-term pricing |
 | Monthly up to 3 months | +45d +60d +90d | Early booking prices |
 
-**DB ParseBot exception:** Due to credit budget constraints (~167 credits/day on the Developer plan), `db_parsebot` uses a trimmed set of 6 horizons: `[1, 2, 3, 7, 14, 21]`. See [[Known-Limitations](https://claude.ai/chat/Known-Limitations)](Known-Limitations) for details.
+**DB ParseBot exception:** `db_parsebot` uses a trimmed set of 6 horizons only: `[1, 2, 3, 7, 14, 21]`. No observations exist for DB at horizons 4, 5, 6, 10, 30, 45, 60, or 90 days.
 
 ---
 
 ## Routes by Region
 
-### Germany — DB / DB ParseBot / Flixtrain / Flixbus
+### Germany — DB / Flixtrain / Flixbus
 
-14 routes. The core competition routes between DB and Flixtrain/Flixbus are the primary focus of the German market analysis.
-
-**DB + DB ParseBot + Flixtrain + Flixbus (12 routes):**
+**DB + Flixtrain + Flixbus (12 routes):**
 
 | route_id | Origin | Destination |
 |---|---|---|
@@ -91,29 +104,18 @@ Every route is queried at 14 booking horizons per crawl cycle. This captures the
 | `hamburg-leipzig` | Hamburg Hbf | Leipzig Hbf |
 | `leipzig-hamburg` | Leipzig Hbf | Hamburg Hbf |
 
-**DB + DB ParseBot (4 routes):**
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `berlin-munich` | Berlin Hbf | München Hbf |
-| `munich-berlin` | München Hbf | Berlin Hbf |
-| `hamburg-munich` | Hamburg Hbf | München Hbf |
-| `munich-hamburg` | München Hbf | Hamburg Hbf |
-
-**DB + DB ParseBot + Flixtrain (2 routes):**
+**DB + Flixtrain (2 routes):**
 
 | route_id | Origin | Destination |
 |---|---|---|
 | `basel-berlin` | Basel Bad Bf | Berlin Hbf |
 | `berlin-basel` | Berlin Hbf | Basel Bad Bf |
 
-In addition to the competition routes above, DB is configured on a further 67 single-operator routes covering the broader German long-distance network.
+DB is additionally configured on 71 single-operator routes covering the broader German and international long-distance network (e.g. Berlin–Düsseldorf, Berlin–Amsterdam, Frankfurt–Paris).
 
 ---
 
 ### Italy — Trenitalia / Italo
-
-36 routes total. 10 competition routes between Trenitalia and Italo, plus single-operator routes extending coverage.
 
 **Italo + Trenitalia (10 routes):**
 
@@ -130,65 +132,24 @@ In addition to the competition routes above, DB is configured on a further 67 si
 | `rome-lecce` | Roma Termini | Lecce |
 | `milan-genoa` | Milano Centrale | Genova Piazza Principe |
 
-Italo operates a further 15 single-operator routes (e.g. Torino Porta Susa services); Trenitalia covers 9 additional single-operator routes.
+Italo covers a further 15 single-operator routes (Torino Porta Susa services and longer-distance connections); Trenitalia covers 11 additional single-operator routes.
 
 ---
 
-### Spain — OUIGO ES / Renfe / Iryo
+### France — OUIGO France / Trenitalia
 
-13 routes total.
-
-**Iryo + OUIGO ES + Renfe (2 routes):**
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `madrid-barcelona` | Madrid - Todas las estaciones | Barcelona - Sants |
-| `barcelona-madrid` | Barcelona - Sants | Madrid - Todas las estaciones |
-
-**OUIGO ES + Renfe (9 routes):**
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `madrid-valencia` | Madrid - Todas las estaciones | Valencia - Joaquín Sorolla |
-| `valencia-madrid` | Valencia - Joaquín Sorolla | Madrid - Todas las estaciones |
-| `madrid-seville` | Madrid - Todas las estaciones | Sevilla - Santa Justa |
-| `seville-madrid` | Sevilla - Santa Justa | Madrid - Todas las estaciones |
-| `madrid-zaragoza` | Madrid - Todas las estaciones | Zaragoza - Delicias |
-| `zaragoza-madrid` | Zaragoza - Delicias | Madrid - Todas las estaciones |
-| `barcelona-zaragoza` | Barcelona - Sants | Zaragoza - Delicias |
-| `zaragoza-barcelona` | Zaragoza - Delicias | Barcelona - Sants |
-| `seville-barcelona` | Sevilla - Santa Justa | Barcelona - Sants |
-
-OUIGO ES covers 2 further single-operator routes.
-
----
-
-### France — OUIGO FR / SNCF
-
-15 routes total.
-
-**SNCF + OUIGO FR + Trenitalia (2 routes):**
+**OUIGO France + Trenitalia (2 routes):**
 
 | route_id | Origin | Destination |
 |---|---|---|
 | `paris-lyon` | Paris - Toutes les gares | Lyon toutes gares |
 | `paris-marseille` | Paris - Toutes les gares | Marseille St Charles |
 
-**SNCF + OUIGO FR (1 route):**
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `paris-nantes` | Paris - Toutes les gares | Nantes |
-
-OUIGO FR covers 12 further single-operator routes (e.g. Paris–Montpellier, Paris–Nice, Paris–Toulouse).
-
-**Note:** SNCF crawler is not yet implemented (stub only). SNCF appears as an operator in the route configuration but no SNCF data is collected. See [[Known-Limitations](https://claude.ai/chat/Known-Limitations)](Known-Limitations).
+OUIGO France covers 13 further single-operator routes (e.g. Paris–Montpellier, Paris–Nice, Paris–Toulouse, Paris–Bordeaux).
 
 ---
 
 ### Czech Republic & Central Europe — České dráhy / RegioJet
-
-32 routes total.
 
 **České dráhy + RegioJet (12 routes):**
 
@@ -208,16 +169,6 @@ OUIGO FR covers 12 further single-operator routes (e.g. Paris–Montpellier, Par
 | `warsaw-prague` | Warszawa Centralna | Praha hlavní nádraží |
 
 České dráhy covers 14 further single-operator routes (cross-border routes to Germany and Austria); RegioJet covers 6 further single-operator routes (e.g. Prague–Kraków, Prague–Wrocław).
-
----
-
-### International — DB / ÖBB
-
-**DB + ÖBB (1 route):**
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `munich-vienna` | München Hbf | Wien Hbf |
 
 ---
 

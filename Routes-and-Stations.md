@@ -1,101 +1,62 @@
-# Routes and Stations
+<html><head></head><body><h1>Routes and Stations</h1>
+<p>All route and station definitions used by Rail Data Hub crawlers, as configured in <code>config/routes.py</code>.</p>
+<hr>
+<h2>Overview</h2>
 
-All routes and station definitions used by Rail Data Hub crawlers.
+Metric | Value
+-- | --
+Total routes | 179
+Routes with competition (≥2 operators) | 55
+Routes with single operator | 124
+Operators | 14
+Booking horizons per route per day | 14
+Estimated API calls per day | ~2,500
+
+
+<hr>
+<h2>Route ID Convention</h2>
+<p><code>route_id</code> is an operator-agnostic route identifier using the pattern <code>origin-destination</code> in lowercase English (e.g. <code>hamburg-berlin</code>, <code>milan-rome</code>). It enables cross-operator price comparison without depending on operator-specific station IDs. Route IDs are unique within the dataset and stable across crawl cycles.</p>
+<hr>
+<h2>Adding a New Route</h2>
+<ol>
+<li>Add the station definition to <code>config/routes.py</code> with all relevant operator IDs (see the <code>Station</code> dataclass)</li>
+<li>Add the <code>Route</code> object to the <code>ROUTES</code> list with a unique <code>route_id</code> and the list of operators</li>
+<li>Verify with <code>python config/routes.py</code> — the new route should appear in the output</li>
+</ol>
+<p>To look up Flixtrain city IDs for a new station:</p>
+<pre><code class="language-python">import requests
+
+r = requests.get(
+    "https://global.api.flixbus.com/search/autocomplete/cities",
+    params={"q": "CITY_NAME", "lang": "en", "country": "DE"},
+)
+for city in r.json():
+    print(city["id"], "|", city["name"])
+</code></pre>
+<p>Use the returned <code>id</code> as <code>flixtrain_city_id</code>.</p></body></html># Routes and Stations
+
+All route and station definitions used by Rail Data Hub crawlers, as configured in `config/routes.py`.
 
 ---
 
 ## Overview
 
-Rail Data Hub only tracks competition routes — routes served by at least 2 operators. This enables direct price comparison between operators on the same route.
-
 | Metric | Value |
 |---|---|
-| Total routes | 13 |
-| Flixtrain routes | 7 |
-| Trenitalia routes | 5 |
-| DB routes | 8 |
-| ÖBB routes | 1 |
-| Booking horizons per route per day | 15 |
-| API calls per day (Flixtrain) | 105 |
+| Total routes | 179 |
+| Routes with competition (≥2 operators) | 55 |
+| Routes with single operator | 124 |
+| Operators | 14 |
+| Booking horizons per route per day | 14 |
+| Estimated API calls per day | ~2,500 |
 
----
-
-## German Routes — DB vs. Flixtrain
-
-| route_id | Origin | Destination | Flixtrain Line |
-|---|---|---|---|
-| `hamburg-berlin` | Hamburg Hbf | Berlin Hbf | FLX 35 |
-| `hamburg-koeln` | Hamburg Hbf | Köln Hbf | FLX 20 |
-| `hamburg-leipzig` | Hamburg Hbf | Leipzig Hbf | FLX 35 |
-| `koeln-berlin` | Köln Hbf | Berlin Hbf | FLX 30 |
-| `frankfurt-berlin` | Frankfurt(Main)Hbf | Berlin Hbf | FLX 10 |
-| `stuttgart-berlin` | Stuttgart Hbf | Berlin Hbf | FLX 10 |
-| `basel-berlin` | Basel Bad Bf | Berlin Hbf | FLX 10 |
-
----
-
-## International Routes — DB vs. ÖBB
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `muenchen-wien` | München Hbf | Wien Hbf |
-
----
-
-## Italian Routes — Trenitalia vs. Italo
-
-| route_id | Origin | Destination |
-|---|---|---|
-| `milano-roma` | Milano Centrale | Roma Termini |
-| `milano-napoli` | Milano Centrale | Napoli Centrale |
-| `milano-venezia` | Milano Centrale | Venezia Santa Lucia |
-| `roma-napoli` | Roma Termini | Napoli Centrale |
-| `torino-roma` | Torino Porta Nuova | Roma Termini |
-
----
-
-## Station IDs
-
-Each station has operator-specific IDs. The `flixtrain_city_id` is currently used for API queries (`search_by=cities`). The `flixtrain_id` is the station-level UUID reserved for future station-based queries.
-
-### German Stations
-
-| Station | flixtrain_city_id | flixtrain_id | db_id |
-|---|---|---|---|
-| Berlin Hbf | 40d8f682-8646-11e6-9066-549f350fcb0c | 394a5408-d778-4959-a63e-973253443ed2 | 8011160 |
-| Hamburg Hbf | 40d91e53-8646-11e6-9066-549f350fcb0c | 38c4c04e-e957-4115-ac23-6fa87012bde4 | 8002549 |
-| München Hbf | 40d901a5-8646-11e6-9066-549f350fcb0c | dcbabbfa-9603-11e6-9066-549f350fcb0c | 8000261 |
-| Frankfurt(Main)Hbf | 40d90407-8646-11e6-9066-549f350fcb0c | 344886ff-4616-48b4-b476-98f0adcb907a | 8000105 |
-| Köln Hbf | 40d91025-8646-11e6-9066-549f350fcb0c | 5e24b585-a2eb-42ea-acf5-b1063555f002 | 8000207 |
-| Stuttgart Hbf | 40d90995-8646-11e6-9066-549f350fcb0c | f6d07c4e-fa7e-4ab6-86bc-71b34ffb8cca | 8000096 |
-| Leipzig Hbf | 40d917f9-8646-11e6-9066-549f350fcb0c | 206a3e42-ff08-4902-b26c-fb192c94048e | 8010205 |
-| Hannover Hbf | 40da4ac8-8646-11e6-9066-549f350fcb0c | b3c64a07-e6ae-4e39-9e36-d6e3a739f083 | 8000152 |
-| Karlsruhe Hbf | 40d912c2-8646-11e6-9066-549f350fcb0c | a661a63c-ac57-45c8-a3f4-141478a0b99c | 8000191 |
-| Basel Bad Bf | 40de3026-8646-11e6-9066-549f350fcb0c | 086064da-8914-415f-83cc-8d6a087f5ed2 | 8000026 |
-
-### International Stations
-
-| Station | db_id | oebb_id |
-|---|---|---|
-| Wien Hbf | 8100003 | 1190100 |
-
-### Italian Stations
-
-| Station | trenitalia_id |
-|---|---|
-| Milano Centrale | 830001700 |
-| Roma Termini | 830008409 |
-| Napoli Centrale | 830000219 |
-| Torino Porta Nuova | 830001098 |
-| Venezia Santa Lucia | 830001217 |
-| Bologna Centrale | 830000351 |
-| Firenze SMN | 830000451 |
+Routes are not limited to competition routes. Single-operator routes are included where they extend coverage of an operator's network (e.g. regional Italian or French routes) or provide baseline data for routes where a second operator is expected to enter.
 
 ---
 
 ## Booking Horizons
 
-Every route is queried at 15 booking horizons per day. This captures the full price development curve from early booking to last minute.
+Every route is queried at 14 booking horizons per crawl cycle. This captures the full price development curve from early booking to last minute.
 
 | Group | Horizons | Purpose |
 |---|---|---|
@@ -103,39 +64,186 @@ Every route is queried at 15 booking horizons per day. This captures the full pr
 | Weekly up to 30 days | +10d +14d +21d +30d | Medium-term pricing |
 | Monthly up to 3 months | +45d +60d +90d | Early booking prices |
 
+**DB ParseBot exception:** Due to credit budget constraints (~167 credits/day on the Developer plan), `db_parsebot` uses a trimmed set of 6 horizons: `[1, 2, 3, 7, 14, 21]`. See [[Known-Limitations](https://claude.ai/chat/Known-Limitations)](Known-Limitations) for details.
+
+---
+
+## Routes by Region
+
+### Germany — DB / DB ParseBot / Flixtrain / Flixbus
+
+14 routes. The core competition routes between DB and Flixtrain/Flixbus are the primary focus of the German market analysis.
+
+**DB + DB ParseBot + Flixtrain + Flixbus (12 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `stuttgart-berlin` | Stuttgart Hbf | Berlin Hbf |
+| `berlin-stuttgart` | Berlin Hbf | Stuttgart Hbf |
+| `frankfurt-berlin` | Frankfurt(Main)Hbf | Berlin Hbf |
+| `berlin-frankfurt` | Berlin Hbf | Frankfurt(Main)Hbf |
+| `hamburg-cologne` | Hamburg Hbf | Köln Hbf |
+| `cologne-hamburg` | Köln Hbf | Hamburg Hbf |
+| `cologne-berlin` | Köln Hbf | Berlin Hbf |
+| `berlin-cologne` | Berlin Hbf | Köln Hbf |
+| `hamburg-berlin` | Hamburg Hbf | Berlin Hbf |
+| `berlin-hamburg` | Berlin Hbf | Hamburg Hbf |
+| `hamburg-leipzig` | Hamburg Hbf | Leipzig Hbf |
+| `leipzig-hamburg` | Leipzig Hbf | Hamburg Hbf |
+
+**DB + DB ParseBot (4 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `berlin-munich` | Berlin Hbf | München Hbf |
+| `munich-berlin` | München Hbf | Berlin Hbf |
+| `hamburg-munich` | Hamburg Hbf | München Hbf |
+| `munich-hamburg` | München Hbf | Hamburg Hbf |
+
+**DB + DB ParseBot + Flixtrain (2 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `basel-berlin` | Basel Bad Bf | Berlin Hbf |
+| `berlin-basel` | Berlin Hbf | Basel Bad Bf |
+
+In addition to the competition routes above, DB is configured on a further 67 single-operator routes covering the broader German long-distance network.
+
+---
+
+### Italy — Trenitalia / Italo
+
+36 routes total. 10 competition routes between Trenitalia and Italo, plus single-operator routes extending coverage.
+
+**Italo + Trenitalia (10 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `milan-rome` | Milano Centrale | Roma Termini |
+| `milan-naples` | Milano Centrale | Napoli Centrale |
+| `rome-naples` | Roma Termini | Napoli Centrale |
+| `turin-rome` | Torino Porta Nuova | Roma Termini |
+| `milan-venice` | Milano Centrale | Venezia Santa Lucia |
+| `trieste-rome` | Trieste Centrale | Roma Termini |
+| `venice-salerno` | Venezia Santa Lucia | Salerno |
+| `turin-lecce` | Torino Porta Nuova | Lecce |
+| `rome-lecce` | Roma Termini | Lecce |
+| `milan-genoa` | Milano Centrale | Genova Piazza Principe |
+
+Italo operates a further 15 single-operator routes (e.g. Torino Porta Susa services); Trenitalia covers 9 additional single-operator routes.
+
+---
+
+### Spain — OUIGO ES / Renfe / Iryo
+
+13 routes total.
+
+**Iryo + OUIGO ES + Renfe (2 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `madrid-barcelona` | Madrid - Todas las estaciones | Barcelona - Sants |
+| `barcelona-madrid` | Barcelona - Sants | Madrid - Todas las estaciones |
+
+**OUIGO ES + Renfe (9 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `madrid-valencia` | Madrid - Todas las estaciones | Valencia - Joaquín Sorolla |
+| `valencia-madrid` | Valencia - Joaquín Sorolla | Madrid - Todas las estaciones |
+| `madrid-seville` | Madrid - Todas las estaciones | Sevilla - Santa Justa |
+| `seville-madrid` | Sevilla - Santa Justa | Madrid - Todas las estaciones |
+| `madrid-zaragoza` | Madrid - Todas las estaciones | Zaragoza - Delicias |
+| `zaragoza-madrid` | Zaragoza - Delicias | Madrid - Todas las estaciones |
+| `barcelona-zaragoza` | Barcelona - Sants | Zaragoza - Delicias |
+| `zaragoza-barcelona` | Zaragoza - Delicias | Barcelona - Sants |
+| `seville-barcelona` | Sevilla - Santa Justa | Barcelona - Sants |
+
+OUIGO ES covers 2 further single-operator routes.
+
+---
+
+### France — OUIGO FR / SNCF
+
+15 routes total.
+
+**SNCF + OUIGO FR + Trenitalia (2 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `paris-lyon` | Paris - Toutes les gares | Lyon toutes gares |
+| `paris-marseille` | Paris - Toutes les gares | Marseille St Charles |
+
+**SNCF + OUIGO FR (1 route):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `paris-nantes` | Paris - Toutes les gares | Nantes |
+
+OUIGO FR covers 12 further single-operator routes (e.g. Paris–Montpellier, Paris–Nice, Paris–Toulouse).
+
+**Note:** SNCF crawler is not yet implemented (stub only). SNCF appears as an operator in the route configuration but no SNCF data is collected. See [[Known-Limitations](https://claude.ai/chat/Known-Limitations)](Known-Limitations).
+
+---
+
+### Czech Republic & Central Europe — České dráhy / RegioJet
+
+32 routes total.
+
+**České dráhy + RegioJet (12 routes):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `prague-vienna` | Praha hlavní nádraží | Wien Hbf |
+| `vienna-prague` | Wien Hbf | Praha hlavní nádraží |
+| `prague-bratislava` | Praha hlavní nádraží | Bratislava hlavná stanica |
+| `bratislava-prague` | Bratislava hlavná stanica | Praha hlavní nádraží |
+| `prague-budapest` | Praha hlavní nádraží | Budapest-Keleti |
+| `budapest-prague` | Budapest-Keleti | Praha hlavní nádraží |
+| `prague-ostrava` | Praha hlavní nádraží | Ostrava hlavní nádraží |
+| `ostrava-prague` | Ostrava hlavní nádraží | Praha hlavní nádraží |
+| `prague-brno` | Praha hlavní nádraží | Brno hlavní nádraží |
+| `brno-prague` | Brno hlavní nádraží | Praha hlavní nádraží |
+| `prague-warsaw` | Praha hlavní nádraží | Warszawa Centralna |
+| `warsaw-prague` | Warszawa Centralna | Praha hlavní nádraží |
+
+České dráhy covers 14 further single-operator routes (cross-border routes to Germany and Austria); RegioJet covers 6 further single-operator routes (e.g. Prague–Kraków, Prague–Wrocław).
+
+---
+
+### International — DB / ÖBB
+
+**DB + ÖBB (1 route):**
+
+| route_id | Origin | Destination |
+|---|---|---|
+| `munich-vienna` | München Hbf | Wien Hbf |
+
+---
+
+## Route ID Convention
+
+`route_id` is an operator-agnostic route identifier using the pattern `origin-destination` in lowercase English (e.g. `hamburg-berlin`, `milan-rome`). It enables cross-operator price comparison without depending on operator-specific station IDs. Route IDs are unique within the dataset and stable across crawl cycles.
+
 ---
 
 ## Adding a New Route
 
-To add a new route:
+1. Add the station definition to `config/routes.py` with all relevant operator IDs (see the `Station` dataclass)
+2. Add the `Route` object to the `ROUTES` list with a unique `route_id` and the list of operators
+3. Verify with `python config/routes.py` — the new route should appear in the output
 
-1. Add the station definitions to `config/routes.py` with all relevant operator IDs
-2. Add the route to the `ROUTES` list with a unique `route_id`
-3. Add the route to the `routes` table in TimescaleDB:
-
-```sql
-INSERT INTO routes VALUES ('new-route-id', 'Origin Station', 'Destination Station');
-```
-
-4. Verify with `py config/routes.py` — the new route should appear in the output
-
----
-
-## Adding a New Station
-
-To find Flixtrain IDs for a new station, run the autocomplete lookup:
+To look up Flixtrain city IDs for a new station:
 
 ```python
 import requests
 
-headers = {'User-Agent': 'Mozilla/5.0'}
 r = requests.get(
-    'https://flixbus2.p.rapidapi.com/autocomplete',
-    params={'query': 'CITY_NAME', 'locale': 'en'},
-    headers=headers
+    "https://global.api.flixbus.com/search/autocomplete/cities",
+    params={"q": "CITY_NAME", "lang": "en", "country": "DE"},
 )
-for s in r.json():
-    print(s['id'], '|', s['name'], '|', s['city']['id'], '|', s['city']['name'])
+for city in r.json():
+    print(city["id"], "|", city["name"])
 ```
 
-Use the `city.id` field as `flixtrain_city_id` and the `id` field as `flixtrain_id`.
+Use the returned `id` as `flixtrain_city_id`.

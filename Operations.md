@@ -59,18 +59,6 @@ conn.close()
 python tools/export_snapshot.py
 </code></pre>
 <hr>
-<h2>Environment Configuration</h2>
-<p>All credentials are managed via a <code>.env</code> file in the repository root. The <code>.env.example</code> file lists all required variables:</p>
-<pre><code>DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=rail_data
-DB_USER=rail_user
-DB_PASSWORD=&lt;password&gt;
-
-PARSE_API_KEY=&lt;parse.bot developer key&gt;
-</code></pre>
-<p>The <code>.env</code> file is excluded from version control via <code>.gitignore</code>. Never commit credentials to the repository.</p>
-<hr>
 <h2>Local Crawler Execution (Italo and DB)</h2>
 <p>Two crawlers cannot run on the VM due to IP restrictions (see <a href="https://claude.ai/chat/Known-Limitations">Known-Limitations</a>) and must be executed locally:</p>
 <h3>Italo (Playwright, residential IP required)</h3>
@@ -318,24 +306,6 @@ conn.close()
 cd ~/Rail-Data-Hub
 python tools/export_snapshot.py
 ```
-
----
-
-## Environment Configuration
-
-All credentials are managed via a `.env` file in the repository root. The `.env.example` file lists all required variables:
-
-```
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=rail_data
-DB_USER=rail_user
-DB_PASSWORD=<password>
-
-PARSE_API_KEY=<parse.bot developer key>
-```
-
-The `.env` file is excluded from version control via `.gitignore`. Never commit credentials to the repository.
 
 ---
 

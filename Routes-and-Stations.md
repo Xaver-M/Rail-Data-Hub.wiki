@@ -8,7 +8,7 @@ Metric | Value
 Total routes | 179
 Routes with competition (≥2 operators) | 55
 Routes with single operator | 124
-Operators | 14
+Operators | 9 (flixtrain/ -bus and Ouigo FR and ES seperated)
 Booking horizons per route per day | 14
 Estimated API calls per day | ~2,500
 

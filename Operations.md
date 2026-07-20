@@ -34,19 +34,41 @@ tmux send-keys -t crawler "cd ~/Rail-Data-Hub &amp;&amp; streamlit run dashboard
 <p>The dashboard is accessible at <code>http://193.196.37.50:8501</code>.</p>
 <p>If the database is unreachable, the dashboard automatically falls back to the local CSV snapshot at <code>data/snapshot.csv</code>. The sidebar will display <code>⚠ Offline · local snapshot</code> in this case.</p>
 <h3>Refreshing the snapshot</h3>
-<p>The snapshot is not updated automatically. To create a new snapshot from the live database:</p>
-<pre><code class="language-bash">cd ~/Rail-Data-Hub
-python -c "
-import os; from dotenv import load_dotenv; load_dotenv()
-import psycopg2, pandas as pd
-conn = psycopg2.connect(host=os.getenv('DB_HOST'), port=os.getenv('DB_PORT'),
-    dbname=os.getenv('DB_NAME'), user=os.getenv('DB_USER'), password=os.getenv('DB_PASSWORD'))
-df = pd.read_sql('SELECT * FROM price_observations', conn)
-df.to_csv('data/snapshot.csv', index=False)
-print(f'{len(df):,} records written to data/snapshot.csv')
+<p>The snapshot is not updated automatically. To create a new snapshot from the live database, save the following as <code>tools/export_snapshot.py</code> and run it from the repository root:</p>
+<pre><code class="language-python"># tools/export_snapshot.py
+import os
+import psycopg2
+import pandas as pd
+from dotenv import load_dotenv
+
+load_dotenv()
+
+conn = psycopg2.connect(
+    host=os.getenv("DB_HOST"),
+    port=os.getenv("DB_PORT"),
+    dbname=os.getenv("DB_NAME"),
+    user=os.getenv("DB_USER"),
+    password=os.getenv("DB_PASSWORD"),
+)
+df = pd.read_sql("SELECT * FROM price_observations", conn)
+df.to_csv("data/snapshot.csv", index=False)
+print(f"{len(df):,} records written to data/snapshot.csv")
 conn.close()
-"
-```
+</code></pre>
+<pre><code class="language-bash">cd ~/Rail-Data-Hub
+python tools/export_snapshot.py
+</code></pre>
+<hr>
+<h2>Environment Configuration</h2>
+<p>All credentials are managed via a <code>.env</code> file in the repository root. The <code>.env.example</code> file lists all required variables:</p>
+<pre><code>DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=rail_data
+DB_USER=rail_user
+DB_PASSWORD=&lt;password&gt;
+
+PARSE_API_KEY=&lt;parse.bot developer key&gt;
+</code></pre>
 <p>The <code>.env</code> file is excluded from version control via <code>.gitignore</code>. Never commit credentials to the repository.</p>
 <hr>
 <h2>Local Crawler Execution (Italo and DB)</h2>
@@ -268,20 +290,33 @@ If the database is unreachable, the dashboard automatically falls back to the lo
 
 ### Refreshing the snapshot
 
-The snapshot is not updated automatically. To create a new snapshot from the live database:
+The snapshot is not updated automatically. To create a new snapshot from the live database, save the following as `tools/export_snapshot.py` and run it from the repository root:
+
+```python
+# tools/export_snapshot.py
+import os
+import psycopg2
+import pandas as pd
+from dotenv import load_dotenv
+
+load_dotenv()
+
+conn = psycopg2.connect(
+    host=os.getenv("DB_HOST"),
+    port=os.getenv("DB_PORT"),
+    dbname=os.getenv("DB_NAME"),
+    user=os.getenv("DB_USER"),
+    password=os.getenv("DB_PASSWORD"),
+)
+df = pd.read_sql("SELECT * FROM price_observations", conn)
+df.to_csv("data/snapshot.csv", index=False)
+print(f"{len(df):,} records written to data/snapshot.csv")
+conn.close()
+```
 
 ```bash
 cd ~/Rail-Data-Hub
-python -c "
-import os; from dotenv import load_dotenv; load_dotenv()
-import psycopg2, pandas as pd
-conn = psycopg2.connect(host=os.getenv('DB_HOST'), port=os.getenv('DB_PORT'),
-    dbname=os.getenv('DB_NAME'), user=os.getenv('DB_USER'), password=os.getenv('DB_PASSWORD'))
-df = pd.read_sql('SELECT * FROM price_observations', conn)
-df.to_csv('data/snapshot.csv', index=False)
-print(f'{len(df):,} records written to data/snapshot.csv')
-conn.close()
-"
+python tools/export_snapshot.py
 ```
 
 ---

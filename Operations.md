@@ -46,6 +46,7 @@ df.to_csv('data/snapshot.csv', index=False)
 print(f'{len(df):,} records written to data/snapshot.csv')
 conn.close()
 "
+```
 <p>The <code>.env</code> file is excluded from version control via <code>.gitignore</code>. Never commit credentials to the repository.</p>
 <hr>
 <h2>Local Crawler Execution (Italo and DB)</h2>

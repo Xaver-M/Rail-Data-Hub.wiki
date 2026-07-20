@@ -46,18 +46,6 @@ df.to_csv('data/snapshot.csv', index=False)
 print(f'{len(df):,} records written to data/snapshot.csv')
 conn.close()
 "
-</code></pre>
-<hr>
-<h2>Environment Configuration</h2>
-<p>All credentials are managed via a <code>.env</code> file in the repository root. The <code>.env.example</code> file lists all required variables:</p>
-<pre><code>DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=rail_data
-DB_USER=rail_user
-DB_PASSWORD=&lt;password&gt;
-
-PARSE_API_KEY=&lt;parse.bot developer key&gt;
-</code></pre>
 <p>The <code>.env</code> file is excluded from version control via <code>.gitignore</code>. Never commit credentials to the repository.</p>
 <hr>
 <h2>Local Crawler Execution (Italo and DB)</h2>
